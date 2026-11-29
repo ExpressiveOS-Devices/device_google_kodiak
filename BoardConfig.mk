@@ -16,6 +16,7 @@ DEVICE_PATH := device/google/kodiak
 IMAGES_PATH := vendor/google/kodiak-images
 
 include build/make/target/board/BoardConfigMainlineCommon.mk
+include build/make/target/board/BoardConfigPixelCommon.mk
 
 # Architecture (stock ro.bionic.cpu_variant)
 TARGET_ARCH := arm64
