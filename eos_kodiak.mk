@@ -61,6 +61,7 @@ TARGET_ENABLE_BLUR := true
 
 PRODUCT_BUILD_PROP_OVERRIDES += \
     BuildDesc="kodiak-user 17 CP4A.261105.040.D1 16731845 release-keys" \
+    BuildSystemDesc="generic_system_google-user 17 CP4A.261105.040.D1 16731845 release-keys" \
     BuildFingerprint=google/kodiak/kodiak:17/CP4A.261105.040.D1/16731845:user/release-keys \
     BuildSystemFingerprint=google/generic_system_google/generic:17/CP4A.261105.040.D1/16731845:user/release-keys \
     DeviceProduct=kodiak
