@@ -116,27 +116,38 @@ ifneq ($(KODIAK_DEV_ADB_KEYS),)
 PRODUCT_ADB_KEYS := $(KODIAK_DEV_ADB_KEYS)
 endif
 
+WITH_MICROG ?= false
+ifeq ($(WITH_MICROG),true)
+WITH_GMS := false
+endif
+WITH_GMS ?= true
+
 # Adaptive Connectivity Services (SCONE) and Google Fi (Tycho): vendor/gms
 # defines both modules in Android.mk, but gms_full.mk's PRODUCT_MANUFACTURER
 # filter doesn't match inside inherit-product. Install them from here, along
 # with SCONE's privileged-permission allowlist and stock's sysconfig entries.
+ifeq ($(WITH_GMS),true)
 PRODUCT_PACKAGES += \
     SCONE-v77459 \
     Tycho
 
 PRODUCT_COPY_FILES += \
     device/google/kodiak/configs/permissions/privapp-permissions-kodiak-scone.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/privapp-permissions-kodiak-scone.xml \
-    device/google/kodiak/configs/sysconfig/kodiak-scone.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/sysconfig/kodiak-scone.xml
+    device/google/kodiak/configs/sysconfig/kodiak-scone.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/sysconfig/kodiak-scone.xml \
+    device/google/kodiak/configs/sysconfig/disable-google-ota.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/sysconfig/disable-google-ota.xml
+else
+# Standalone privapp-permissions for kept stock Pixel hardware/carrier/camera/eSIM
+# priv-apps when vendor/gms is omitted (Vanilla / microG builds).
+PRODUCT_COPY_FILES += \
+    device/google/kodiak/configs/permissions/privapp-permissions-kodiak-vanilla-product.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/privapp-permissions-kodiak-vanilla-product.xml \
+    device/google/kodiak/configs/permissions/privapp-permissions-kodiak-vanilla-system_ext.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-kodiak-vanilla-system_ext.xml
+endif
 
 # HiLight, the light bar on the back: a Settings > System page for the stock
 # Pixel settings that the Google app (Gemini) and NotificationAttentionHelper
 # (calls from favorites) read.
 PRODUCT_PACKAGES += \
     HiLight
-
-# Keep Google Play services from preparing Google's OTAs (configs/sysconfig/disable-google-ota.xml).
-PRODUCT_COPY_FILES += \
-    device/google/kodiak/configs/sysconfig/disable-google-ota.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/sysconfig/disable-google-ota.xml
 
 # Characteristics
 PRODUCT_CHARACTERISTICS := nosdcard
@@ -153,6 +164,11 @@ $(call inherit-product, vendor/google/kodiak-images/kodiak-images.mk)
 
 # Proprietary system_ext/product blobs (extract-files.py)
 $(call inherit-product, vendor/google/kodiak/kodiak-vendor.mk)
+
+# GMS-dependent Google AI / Assistant / Hotword / Now Playing blobs
+ifeq ($(WITH_GMS),true)
+$(call inherit-product-if-exists, vendor/google/kodiak-gms/kodiak-gms-vendor.mk)
+endif
 
 # Face unlock enrollment app's user types, from stock preinstalled-packages-tuscany.xml
 PRODUCT_COPY_FILES += \
